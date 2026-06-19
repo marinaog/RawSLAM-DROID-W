@@ -1442,9 +1442,6 @@ class Mapper(object):
             # Compute PSNR in RAW space
             psnr_raw_score = psnr((rendered_img[mask]).unsqueeze(0), (gt_image[mask]).unsqueeze(0))
 
-            # Compute SSIM in RAW space
-            ssim_raw_score = ssim((rendered_img).unsqueeze(0), (gt_image).unsqueeze(0))
-
 
             # Save RAW images
             gt_raw = cv2.cvtColor(gt, cv2.COLOR_RGB2BGR)
@@ -1494,7 +1491,6 @@ class Mapper(object):
             # Keep raw-space metrics available for all evaluated frames, even
             # when image outputs are skipped by frame sampling.
             metric_dict["psnr_raw"] = float(psnr_raw_score.item())
-            metric_dict["ssim_raw"] = float(ssim_raw_score.item())
 
         if not save_outputs:
             return metric_dict
@@ -1634,7 +1630,7 @@ class Mapper(object):
         psnr_array, ssim_array, lpips_array, depth_l1_array = [], [], [], []
         metric_rows = []
         if self.raw:
-            psnr_array_raw, ssim_array_raw = [], []
+            psnr_array_raw = []
 
         # Evaluate metrics on all keyframes, save images only for sampled keyframes.
         for kf_idx in tqdm(all_video_idxs, desc="Visualizing Gaussian Splatting mapping results", total=len(all_video_idxs)):
@@ -1659,12 +1655,10 @@ class Mapper(object):
                     float(metric["depth_l1"]),
                     (float(metric["lpips"]) if metric["lpips"] is not None else None),
                     (float(metric.get("psnr_raw")) if metric.get("psnr_raw") is not None else None),
-                    (float(metric.get("ssim_raw")) if metric.get("ssim_raw") is not None else None),
                 ]
             )
             if self.raw:
                 psnr_array_raw.append(metric["psnr_raw"])
-                ssim_array_raw.append(metric["ssim_raw"])
 
         render_metrics = {
             "iteration": str(iteration),
@@ -1678,7 +1672,6 @@ class Mapper(object):
 
         if self.raw:
             render_metrics["mean_psnr_raw"] = float(np.mean(psnr_array_raw)) if len(psnr_array_raw) > 0 else None
-            render_metrics["mean_ssim_raw"] = float(np.mean(ssim_array_raw)) if len(ssim_array_raw) > 0 else None
 
         metrics_json_path = os.path.join(plot_dir, "render_metrics_summary.json")
         with open(metrics_json_path, "w") as f:
@@ -1706,7 +1699,6 @@ class Mapper(object):
                     "depth_l1",
                     "lpips",
                     "psnr_raw",
-                    "ssim_raw",
                 ],
                 rows=metric_rows,
             )

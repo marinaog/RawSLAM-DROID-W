@@ -56,7 +56,10 @@ class SLAM:
         save_dir_base = os.path.join(cfg["data"]["output"], cfg["scene"])
         if self.raw:
             if self.use_mlp:
-                save_dir_base = os.path.join(save_dir_base, "raw_mlp")
+                if cfg.get("loss") and cfg["loss"] == "rawnerf":
+                    save_dir_base = os.path.join(save_dir_base, "raw_mlp_l2")
+                else:
+                    save_dir_base = os.path.join(save_dir_base, "raw_mlp")
             else:
                 save_dir_base = os.path.join(save_dir_base, "raw")
         else:
@@ -363,7 +366,6 @@ class SLAM:
                     (render or {}).get("mean_lpips"),
                     (render or {}).get("depth_l1"),
                     (render or {}).get("mean_psnr_raw"),
-                    (render or {}).get("mean_ssim_raw"),
                     (kf_ate or {}).get("rmse"),
                     (kf_ate or {}).get("mean"),
                     (kf_ate or {}).get("median"),
@@ -379,7 +381,6 @@ class SLAM:
                 "mean_lpips",
                 "depth_l1",
                 "mean_psnr_raw",
-                "mean_ssim_raw",
                 "kf_ate_rmse",
                 "kf_ate_mean",
                 "kf_ate_median",
