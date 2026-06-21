@@ -44,15 +44,15 @@ def image_gradient_mask(image, eps=0.01):
     return img_grad_v[0] == torch.sum(conv_x), img_grad_h[0] == torch.sum(conv_y)
 
 
-def get_loss_tracking(config, image, depth, opacity, viewpoint, monocular=True, uncertainty=None):
+def get_loss_tracking(config, image, depth, opacity, viewpoint, monocular=True, uncertainty=None, raw=False, clamp=False):
     image_ab = (torch.exp(viewpoint.exposure_a)) * image + viewpoint.exposure_b
     if monocular:
-        return get_loss_tracking_rgb(config, image_ab, opacity, viewpoint, uncertainty)
+        return get_loss_tracking_rgb(config, image_ab, opacity, viewpoint, uncertainty, raw=raw, clamp=clamp)
     else:
         raise NotImplementedError(f"Only implemented monocular, not rgbd for uncertainty-aware tracking")
         # return get_loss_tracking_rgbd(config, image_ab, depth, opacity, viewpoint, uncertainty)
 
-def get_loss_tracking_rgb(config, image, opacity, viewpoint, uncertainty=None):
+def get_loss_tracking_rgb(config, image, opacity, viewpoint, uncertainty=None, raw=False, clamp=False):
     """Compute RGB tracking loss between rendered and ground truth images.
     This function adds uncertainty mask on the original function from MonoGS
 
@@ -75,7 +75,7 @@ def get_loss_tracking_rgb(config, image, opacity, viewpoint, uncertainty=None):
     rgb_pixel_mask = (gt_image.sum(dim=0) > rgb_boundary_threshold).view(*mask_shape)
     rgb_pixel_mask = rgb_pixel_mask * viewpoint.grad_mask
 
-    if config.get("raw") and config.get("clamp"):
+    if raw and clamp:
         print('[CHECK] clamping in src.utils.slam_utils.py')
         image = torch.clamp(image, max=1.0)
 
@@ -117,16 +117,16 @@ def get_loss_tracking_rgbd(
     return alpha * l1_rgb + (1 - alpha) * l1_depth.mean()
 
 
-def get_loss_mapping(config, image, depth, viewpoint, initialization=False):
+def get_loss_mapping(config, image, depth, viewpoint, initialization=False, raw=False, clamp=False):
     if initialization:
         image_ab = image
     else:
         image_ab = (torch.exp(viewpoint.exposure_a)) * image + viewpoint.exposure_b
 
-    return get_loss_mapping_rgbd(config, image_ab, depth, viewpoint)
+    return get_loss_mapping_rgbd(config, image_ab, depth, viewpoint, raw=raw, clamp=clamp)
 
 
-def get_loss_mapping_rgbd(config, image, depth, viewpoint):
+def get_loss_mapping_rgbd(config, image, depth, viewpoint, raw=False, clamp=False):
     alpha = config["Training"]["alpha"] if "alpha" in config["Training"] else 0.95
     rgb_boundary_threshold = config["Training"]["rgb_boundary_threshold"]
     gt_image = viewpoint.original_image.cuda()
@@ -139,7 +139,7 @@ def get_loss_mapping_rgbd(config, image, depth, viewpoint):
         None
     ]
 
-    if config.get("raw") and config.get("clamp"):
+    if raw and clamp:
         image = torch.clamp(image, max=1.0)
 
     loss = 0
@@ -176,7 +176,8 @@ def get_loss_mapping_uncertainty(
     viewpoint,
     uncertainty_mask: Tensor,
     initialization: bool = False,
-    raw: bool = False
+    raw: bool = False,
+    clamp: bool = False
 ) -> Tensor:
     """Compute mapping loss weighted by BA-optimized uncertainty mask.
 
@@ -204,7 +205,7 @@ def get_loss_mapping_uncertainty(
     )
 
     # Clamp if raw
-    if raw and config.get("raw") and config.get("clamp"):
+    if raw and clamp:
         rendered_img = torch.clamp(rendered_img, max=1.0)
 
     # Config parameters

@@ -40,7 +40,7 @@ from src.utils.camera_utils import Camera
 @ARCH_REGISTRY.register()
 
 class GaussianModel:
-    def __init__(self, sh_degree: int, config=None, dataset=None, raw=False, use_mlp=False):
+    def __init__(self, sh_degree: int, config=None, dataset=None, raw=False, use_mlp=False, use_logexp=False):
         self.active_sh_degree = 0
         self.max_sh_degree = sh_degree
 
@@ -75,6 +75,7 @@ class GaussianModel:
         self.isotropic = False
         self.raw = raw
         self.use_mlp = use_mlp
+        self.use_logexp = use_logexp
 
         # Init of MLP stuff
         if use_mlp:
@@ -224,7 +225,7 @@ class GaussianModel:
 
         fused_point_cloud = torch.from_numpy(np.asarray(pcd.points)).float().cuda()
         colors_raw = torch.from_numpy(np.asarray(pcd.colors)).float().cuda()
-        if self.use_mlp:
+        if self.use_mlp or self.use_logexp:
             fused_color = torch.log(colors_raw + 1e-6)
         else:
             fused_color = RGB2SH(colors_raw)
@@ -369,6 +370,11 @@ class GaussianModel:
                 "lr_init": feat_lr, # Stored for scheduler
                 "name": "f_rest"
             })
+        elif self.use_logexp:
+            # Only f_dc is trained; f_rest is registered at lr=0 to satisfy the
+            # prune/densify interface which expects both keys in the optimizer.
+            l.append({"params": [self._features_dc], "lr": training_args.feature_lr, "name": "f_dc"})
+            l.append({"params": [self._features_rest], "lr": 0.0, "name": "f_rest"})
         else:
             # Standard SH features if not using MLP
             l.append({"params": [self._features_dc], "lr": training_args.feature_lr, "name": "f_dc"})

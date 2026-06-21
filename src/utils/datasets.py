@@ -688,6 +688,8 @@ class RawSLAM(BaseDataset):
         if is_raw:
             if cfg.get('use_mlp', False):
                 print('📷 Using RAW data and MLP!')
+            elif cfg.get('use_logexp', False):
+                print('📷 Using RAW data and log-exp color parameterization!')
             else:
                 print('📷 Using RAW data!')
         self.is_raw = is_raw

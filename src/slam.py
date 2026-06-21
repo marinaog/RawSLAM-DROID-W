@@ -52,6 +52,7 @@ class SLAM:
         self.wandb_logger = None
         self.raw = cfg.get("raw", False)
         self.use_mlp = cfg.get("use_mlp", False)
+        self.use_logexp = cfg.get("use_logexp", False)
 
         save_dir_base = os.path.join(cfg["data"]["output"], cfg["scene"])
         if self.raw:
@@ -60,6 +61,8 @@ class SLAM:
                     save_dir_base = os.path.join(save_dir_base, "raw_mlp_l2")
                 else:
                     save_dir_base = os.path.join(save_dir_base, "raw_mlp")
+            elif self.use_logexp:
+                save_dir_base = os.path.join(save_dir_base, "raw_logexp")
             else:
                 save_dir_base = os.path.join(save_dir_base, "raw")
         else:
@@ -532,6 +535,7 @@ class SLAM:
                 dataset=self.cfg.get("dataset"),
                 raw=self.raw,
                 use_mlp=self.use_mlp,
+                use_logexp=self.use_logexp,
             )
 
             params_gui = gui_utils.ParamsGUI(

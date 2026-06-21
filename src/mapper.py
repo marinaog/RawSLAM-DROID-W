@@ -95,7 +95,7 @@ class Mapper(object):
             "spherical_harmonics"
         ]
         self.model_params.sh_degree = 3 if use_spherical_harmonics else 0
-        self.gaussians = GaussianModel(self.model_params.sh_degree, config=self.config, dataset=self.config.get("dataset"), raw=self.raw, use_mlp=self.config.get("use_mlp"))
+        self.gaussians = GaussianModel(self.model_params.sh_degree, config=self.config, dataset=self.config.get("dataset"), raw=self.raw, use_mlp=self.config.get("use_mlp"), use_logexp=self.config.get("use_logexp"))
         self.gaussians.init_lr(6.0)
         self.gaussians.training_setup(self.opt_params)
 
@@ -965,8 +965,9 @@ class Mapper(object):
                     image,
                     depth,
                     viewpoint,
-                    opacity,
                     initialization=True,
+                    raw=self.raw,
+                    clamp=self.config.get("clamp", False),
                 )
             else:
                 if self.config["mapping"]["full_resolution"]:
@@ -982,7 +983,8 @@ class Mapper(object):
                     viewpoint,
                     video_mask,
                     initialization=True,
-                    raw = self.raw
+                    raw=self.raw,
+                    clamp=self.config.get("clamp", False),
                 )
 
             scaling = self.gaussians.get_scaling
@@ -1109,14 +1111,16 @@ class Mapper(object):
                 ).squeeze(0)
             if not self.uncertainty_aware:
                 loss_mapping += get_loss_mapping(
-                    self.config["mapping"], image, depth, viewpoint, opacity
+                    self.config["mapping"], image, depth, viewpoint,
+                    raw=self.raw, clamp=self.config.get("clamp", False),
                 )
             else:
                 kf_idx = viewpoint_kf_idx_stack[cam_idx]
                 target_shape = tuple(viewpoint.depth.shape[-2:])
                 video_mask = self._get_video_uncertainty_mask(kf_idx, target_shape)
                 loss_mapping += get_loss_mapping_uncertainty(
-                    self.config["mapping"], image, depth, viewpoint, video_mask, raw = self.raw
+                    self.config["mapping"], image, depth, viewpoint, video_mask,
+                    raw=self.raw, clamp=self.config.get("clamp", False),
                 )
 
             scaling = self.gaussians.get_scaling
@@ -1248,14 +1252,16 @@ class Mapper(object):
                 image = torch.clamp(image, max=1.0)
             if not self.uncertainty_aware:
                 loss_mapping += get_loss_mapping(
-                    self.config["mapping"], image, depth, viewpoint, opacity
+                    self.config["mapping"], image, depth, viewpoint,
+                    raw=self.raw, clamp=self.config.get("clamp", False),
                 )
             else:
                 kf_idx = random_viewpoint_kf_idx_stack[rand_idx]
                 target_shape = tuple(viewpoint.depth.shape[-2:])
                 video_mask = self._get_video_uncertainty_mask(kf_idx, target_shape)
                 loss_mapping += get_loss_mapping_uncertainty(
-                    self.config["mapping"], image, depth, viewpoint, video_mask, raw=self.raw
+                    self.config["mapping"], image, depth, viewpoint, video_mask,
+                    raw=self.raw, clamp=self.config.get("clamp", False),
                 )
 
             viewspace_point_tensor_acm.append(viewspace_point_tensor)

@@ -97,7 +97,10 @@ def render(
     shs = None
     # If colors are NOT provided by the script, use the original logic
     if colors_precomp is None:
-        if not pc.use_mlp:
+        if getattr(pc, 'use_logexp', False):
+            # Log-space parameterisation: features_dc stores log(color), exp recovers linear HDR
+            colors_precomp = torch.exp(pc._features_dc[:, 0, :])
+        elif not pc.use_mlp:
             if pipe.convert_SHs_python:
                 shs_view = pc.get_features.transpose(1, 2).view(
                     -1, 3, (pc.max_sh_degree + 1) ** 2
