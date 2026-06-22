@@ -75,6 +75,7 @@ class Mapper(object):
         self.video: DepthVideo = slam.video
         self.save_dir = save_dir
         self.raw = self.config.get("raw")
+        self.alpha_threshold = 1.0 / 65535.0 if self.raw else 1.0 / 255.0
         self.wandb_logger = getattr(slam, "wandb_logger", None)
 
         self.lpips_fn = None
@@ -244,7 +245,8 @@ class Mapper(object):
         # We need to render from the current pose to obtain the "n_touched" variable
         # which is used later on
         render_pkg = render(
-            viewpoint, self.gaussians, self.pipeline_params, self.background
+            viewpoint, self.gaussians, self.pipeline_params, self.background,
+            alpha_threshold=self.alpha_threshold,
         )
         curr_visibility = (render_pkg["n_touched"] > 0).long()
 
@@ -623,6 +625,7 @@ class Mapper(object):
                 self.gaussians,
                 self.pipeline_params,
                 self.background,
+                alpha_threshold=self.alpha_threshold,
             )
             self.occ_aware_visibility[kf_idx] = (
                 render_pkg["n_touched"] > 0
@@ -940,7 +943,8 @@ class Mapper(object):
             kf_idx = viewpoint_id_stack[cam_idx]
 
             render_pkg = render(
-                viewpoint, self.gaussians, self.pipeline_params, self.background
+                viewpoint, self.gaussians, self.pipeline_params, self.background,
+                alpha_threshold=self.alpha_threshold,
             )
             (
                 image,
@@ -1085,7 +1089,8 @@ class Mapper(object):
             cam_idx = np.random.choice(np.arange(len(viewpoint_stack)), p=prob)
             viewpoint = viewpoint_stack[cam_idx]
             render_pkg = render(
-                viewpoint, self.gaussians, self.pipeline_params, self.background
+                viewpoint, self.gaussians, self.pipeline_params, self.background,
+                alpha_threshold=self.alpha_threshold,
             )
             (
                 image,
@@ -1225,7 +1230,8 @@ class Mapper(object):
             viewpoint = random_viewpoint_stack[rand_idx]
             random_viewpoint_kf_idxs.append(random_viewpoint_kf_idx_stack[rand_idx])
             render_pkg = render(
-                viewpoint, self.gaussians, self.pipeline_params, self.background
+                viewpoint, self.gaussians, self.pipeline_params, self.background,
+                alpha_threshold=self.alpha_threshold,
             )
             (
                 image,
@@ -1419,7 +1425,8 @@ class Mapper(object):
         """
         viewpoint = self.cameras[keyframe_idx]
         render_pkg = render(
-            viewpoint, self.gaussians, self.pipeline_params, self.background
+            viewpoint, self.gaussians, self.pipeline_params, self.background,
+            alpha_threshold=self.alpha_threshold,
         )
         (rendered_img, rendered_depth,) = (
             render_pkg["render"].detach(),

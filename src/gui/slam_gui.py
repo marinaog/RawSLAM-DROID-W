@@ -70,6 +70,7 @@ class SLAM_GUI:
         self.gaussian_cur = None
         self.pipe = None
         self.background = None
+        self.alpha_threshold = 1.0 / 255.0
 
         self.init = False
         self.kf_window = None
@@ -82,6 +83,7 @@ class SLAM_GUI:
             self.q_main2vis = params_gui.q_main2vis
             self.q_vis2main = params_gui.q_vis2main
             self.pipe = params_gui.pipe
+            self.alpha_threshold = params_gui.alpha_threshold
 
         self.gaussian_nums = []
 
@@ -649,6 +651,7 @@ class SLAM_GUI:
                 self.pipe,
                 self.background,
                 self.scaling_slider.double_value,
+                alpha_threshold=self.alpha_threshold,
             )
             self.gaussian_cur.get_features = features
         else:
@@ -658,6 +661,7 @@ class SLAM_GUI:
                 self.pipe,
                 self.background,
                 self.scaling_slider.double_value,
+                alpha_threshold=self.alpha_threshold,
             )
         return rendering_data
 

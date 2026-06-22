@@ -53,6 +53,7 @@ class SLAM:
         self.raw = cfg.get("raw", False)
         self.use_mlp = cfg.get("use_mlp", False)
         self.use_logexp = cfg.get("use_logexp", False)
+        self.alpha_threshold = 1.0 / 65535.0 if self.raw else 1.0 / 255.0
 
         save_dir_base = os.path.join(cfg["data"]["output"], cfg["scene"])
         if self.raw:
@@ -544,6 +545,7 @@ class SLAM:
                 gaussians=gaussians,
                 q_main2vis=q_main2vis,
                 q_vis2main=q_vis2main,
+                alpha_threshold=self.alpha_threshold,
             )
             gui_process = mp.Process(target=slam_gui.run, args=(params_gui,))
             gui_process.start()
