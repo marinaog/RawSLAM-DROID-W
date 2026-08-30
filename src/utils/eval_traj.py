@@ -81,9 +81,13 @@ def align_full_traj(traj_est_full,stream,printer):
 def traj_eval_and_plot(traj_est, traj_ref, plot_parent_dir, plot_name,printer):
     import os
     from evo.core import metrics
-    from evo.tools import plot
     import matplotlib
     matplotlib.use('Agg')  # Avoid "Could not load the Qt platform" error
+    # evo.tools.plot applies its own backend (from ~/.evo/settings.json) as an
+    # import-time side effect, overriding the line above unless we force it here too.
+    from evo.tools.settings import SETTINGS
+    SETTINGS.plot_backend = "Agg"
+    from evo.tools import plot
     import matplotlib.pyplot as plt
     if not os.path.exists(plot_parent_dir):
         os.makedirs(plot_parent_dir)

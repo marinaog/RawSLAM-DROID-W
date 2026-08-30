@@ -28,7 +28,8 @@ def render(
     bg_color: torch.Tensor,
     scaling_modifier=1.0,
     mask=None,
-    colors_precomp=None
+    colors_precomp=None,
+    alpha_threshold=1.0 / 255.0,
 ):
     """
     Render the scene.
@@ -69,6 +70,7 @@ def render(
         campos=viewpoint_camera.camera_center,
         prefiltered=False,
         debug=False,
+        alpha_threshold=alpha_threshold,
     )
 
     rasterizer = GaussianRasterizer(raster_settings=raster_settings)

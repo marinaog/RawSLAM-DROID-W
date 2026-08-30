@@ -25,4 +25,4 @@ mapping:
   Training:
     ssim_loss: False
   opt_params:
-    feature_lr: 5e-3
+    feature_lr: 0.005
