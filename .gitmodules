@@ -6,7 +6,7 @@
 	url = https://github.com/princeton-vl/lietorch.git
 [submodule "thirdparty/diff-gaussian-rasterization-w-pose"]
 	path = thirdparty/diff-gaussian-rasterization-w-pose
-	url = https://github.com/marinaog/My-diff-gaussian-rasterization-w-pose-raw-MonoGS.git
+	url = https://github.com/marinaog/RawSLAM-diff-gaussian-rasterization-w-pose.git
 [submodule "thirdparty/simple-knn"]
 	path = thirdparty/simple-knn
 	url = https://github.com/camenduru/simple-knn.git
